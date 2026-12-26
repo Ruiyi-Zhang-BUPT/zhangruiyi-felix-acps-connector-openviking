@@ -1,0 +1,94 @@
+{
+  "schema": "acps-r-connector/v0.2",
+  "api_version": "acps-r-connector-api/v0.2",
+  "connector_id": "deerflow.openviking",
+  "version": "0.1.0",
+  "entrypoint": "acps_connector_openviking:CONNECTOR",
+  "provider_aic": "1.2.156.3088.1.1.34C2.478BDF.3GF546.0JU4",
+  "capabilities": [
+    {
+      "id": "deerflow.openviking.search_context",
+      "title": "OpenViking：检索并组装长期记忆上下文",
+      "description": "调用 OpenViking 官方 POST /api/v1/search/search（mode=context），检索当前用户的长期记忆、资源与技能，在 token 预算内返回注入就绪的 rendered 上下文、entries 条目与 stats 统计。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "description": "检索问题或任务描述"
+          },
+          "max_tokens": {
+            "type": "integer",
+            "minimum": 64,
+            "maximum": 32000,
+            "default": 1600,
+            "description": "上下文 token 预算（64-32000，默认 1600）"
+          },
+          "session_id": {
+            "type": "string",
+            "description": "可选：会话 ID，用于 query expansion / dedup"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "chat",
+              "coding"
+            ],
+            "description": "可选：六桶配额预设 chat 或 coding"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "memory-recall",
+        "context-assembly"
+      ],
+      "max_data_class": "internal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    },
+    {
+      "id": "deerflow.openviking.add_memory",
+      "title": "OpenViking：写入长期记忆",
+      "description": "调用 OpenViking 官方 POST /api/v1/content/write，把一段 UTF-8 文本写入当前用户记忆目录（viking://~/memories/<path>，默认 notes/acps-connector.md），默认 append 追加、mode=replace 可覆盖；wait=true 等待语义/向量索引刷新。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "description": "要写入的 UTF-8 文本内容"
+          },
+          "path": {
+            "type": "string",
+            "description": "可选：相对 viking://~/memories/ 的 .md/.txt 路径（默认 notes/acps-connector.md）"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "append",
+              "replace"
+            ],
+            "default": "append",
+            "description": "append 追加或新建（默认），replace 覆盖或新建"
+          }
+        },
+        "required": [
+          "content"
+        ],
+        "additionalProperties": false
+      },
+      "allowed_purposes": [
+        "memory-write",
+        "long-term-memory"
+      ],
+      "max_data_class": "sensitive_personal",
+      "allow_raw_sensitive": false,
+      "retention_days": 30
+    }
+  ]
+}

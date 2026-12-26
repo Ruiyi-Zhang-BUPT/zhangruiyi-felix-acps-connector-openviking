@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "acps-connector-openviking"
+version = "0.1.0"
+description = "OpenViking 长期记忆 ACPs native connector (acps-r-connector v0.2)"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Ruiyi Zhang" }]
+requires-python = ">=3.12"
+dependencies = []
+
+classifiers = [
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Operating System :: OS Independent",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://github.com/Ruiyi-Zhang-BUPT/zhangruiyi-felix-acps-connector-openviking"
+Repository = "https://github.com/Ruiyi-Zhang-BUPT/zhangruiyi-felix-acps-connector-openviking"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+py-modules = ["acps_connector_openviking"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
